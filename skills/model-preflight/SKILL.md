@@ -352,24 +352,20 @@ Claude Code only:
 
 ### OpenAI agent surfaces: Codex and ChatGPT Work
 
-The latest stable versions reviewed November 18, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
-Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6.2 Astra (`gpt-6.2-astra`). Verify
+The latest stable versions reviewed December 2, 2026, are GPT-6.1 Sol (`gpt-6.1-sol`), GPT-6.1
+Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6 Astra (`gpt-6-astra`). Verify
 freshness and availability under Current versions within each tier; this list starts that check.
-The [6.2 rollout guidance](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt)
-covers Work and Codex, not regular Chat. Access depends on the client, plan, workspace permissions,
-and rollout progress. Enterprise and Edu require
-[admin enablement](https://learn.chatgpt.com/docs/enterprise/workspace-model-availability#gpt-62-astra-and-gpt-62-sol-in-enterprise-and-edu).
-Unknown 6.2 access requires the discovery pause. Confirmed access requires switching from an
-older version in that family, including 6.1 Sol or 6 Astra, even for a small task, unless the user
-explicitly chooses the older version. When 6.2 is unavailable, ask once whether to continue on
-the named older version or stop; reuse that choice within its accepted scope.
+GPT-6.2 is excluded from this policy because it has performed poorly: never recommend it, and
+treat it as neither the current version nor an upgrade, even where the provider lists it. GPT-6 Sol
+is an older Sol version. Unknown 6.1 access requires the discovery pause, and confirmed 6.1 access
+requires a switch from 6 Sol even for a small task, unless the user explicitly chooses the older
+version.
 
 The starting pairs below are policy judgments informed by the
 [Work and Codex selection guide](https://learn.chatgpt.com/docs/model-selection).
 They are not measured equivalences between generations or universal product defaults. New Work
 chats default to Sol light on supported consumer plans and medium in enabled Enterprise workspaces;
-the [launch guidance](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol) does not establish
-one default for every Codex client.
+that does not establish one default for every Codex client.
 
 - Sol with medium reasoning is the default tier for implementation, review, explanations,
   drafting, and ordinary research. Use the current stable Sol version for repeated,
