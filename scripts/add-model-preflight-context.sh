@@ -96,18 +96,21 @@ else
     session_id=unknown
 fi
 
-state_dir="${TMPDIR:-/tmp}/model-preflight"
+# Keep counters in the user profile. The system temporary directory can be shared with other users.
+state_dir="${HOME-}/.model-preflight"
 turn=1
-if mkdir -p "$state_dir" 2>/dev/null; then
+if [ -n "${HOME-}" ] && [ ! -L "$state_dir" ] && (umask 077; mkdir -p "$state_dir") 2>/dev/null; then
     counter_file="$state_dir/$session_id.count"
-    if [ -f "$counter_file" ]; then
-        last_turn=$(head -n 1 "$counter_file" 2>/dev/null)
-        case $last_turn in
-            '' | *[!0-9]*) turn=1 ;;
-            *) turn=$((last_turn + 1)) ;;
-        esac
+    if [ ! -L "$counter_file" ]; then
+        if [ -f "$counter_file" ]; then
+            last_turn=$(head -n 1 "$counter_file" 2>/dev/null)
+            case $last_turn in
+                '' | *[!0-9]*) turn=1 ;;
+                *) turn=$((last_turn + 1)) ;;
+            esac
+        fi
+        (umask 077; printf '%s\n' "$turn" >"$counter_file") 2>/dev/null || turn=1
     fi
-    printf '%s\n' "$turn" >"$counter_file" 2>/dev/null || turn=1
     find "$state_dir" -name '*.count' -type f -mtime +7 -exec rm -f {} + 2>/dev/null
 fi
 

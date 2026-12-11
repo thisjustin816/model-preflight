@@ -173,13 +173,20 @@ process {
         'Current reasoning effort: unknown (no matching current-turn metadata).'
     $sessionSettings = "$modelLine`n$effortLine"
 
-    # $env:TEMP exists only on Windows; GetTempPath is the cross-platform fallback and takes no
-    # provider path, so it is safe where a [System.IO.Path] call taking one would not be.
-    $stateDir = Join-Path ($env:TEMP ?? [System.IO.Path]::GetTempPath()) 'model-preflight'
+    # The Windows temp directory is normally in the user profile. Use the home directory on
+    # Unix, where the default temp directory is shared.
+    $stateDir = $IsWindows ? (Join-Path ($env:TEMP ?? [System.IO.Path]::GetTempPath()) 'model-preflight') :
+        (Join-Path $HOME '.model-preflight')
     $turn = 1
     try {
+        if ((Get-Item -LiteralPath $stateDir -Force -ErrorAction SilentlyContinue).LinkType) {
+            throw 'The model preflight state directory is a link.'
+        }
         $null = New-Item -ItemType Directory -Force -Path $stateDir
         $counterFile = Join-Path $stateDir "$sessionId.count"
+        if ((Get-Item -LiteralPath $counterFile -Force -ErrorAction SilentlyContinue).LinkType) {
+            throw 'The model preflight session counter is a link.'
+        }
         if (Test-Path $counterFile) {
             $turn = ([Int](Get-Content $counterFile -TotalCount 1)) + 1
         }
