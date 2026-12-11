@@ -33,9 +33,10 @@ class SessionSettingsTests(unittest.TestCase):
         for command in commands:
             payload = dict(data, session_id=self.session)
             # Separate counters while preserving the session identity checked in the transcript.
-            env = dict(os.environ, TMPDIR=self.temp.name, TEMP=self.temp.name)
+            env = dict(os.environ, HOME=self.temp.name, TEMP=self.temp.name)
             env['PATH'] = str(Path(shell).parent) + os.pathsep + env['PATH']
-            counter = Path(self.temp.name) / 'model-preflight' / (self.session + '.count')
+            directory = 'model-preflight' if os.name == 'nt' and command[0] == pwsh else '.model-preflight'
+            counter = Path(self.temp.name) / directory / (self.session + '.count')
             counter.unlink(missing_ok=True)
             if turn == 2:
                 counter.parent.mkdir(parents=True, exist_ok=True)
@@ -69,6 +70,21 @@ class SessionSettingsTests(unittest.TestCase):
         self.assertIn('Current model: gpt-6-sol (hook input).', context)
         self.assertIn('Current reasoning effort: high (hook input).', context)
         self.assertNotIn('LARGE_POLICY_SENTINEL', context)
+
+    def test_posix_counters_stay_in_the_user_profile(self):
+        shell = shutil.which('sh')
+        self.assertIsNotNone(shell, 'Install sh to verify the POSIX implementation')
+        scratch = Path(self.temp.name) / 'temporary'
+        scratch.mkdir()
+        env = dict(os.environ, HOME=self.temp.name, TMPDIR=str(scratch))
+        env['PATH'] = str(Path(shell).parent) + os.pathsep + env['PATH']
+        command = [shell, str(ROOT / 'scripts/add-model-preflight-context.sh')]
+        for _ in range(2):
+            subprocess.run(command, input=json.dumps(self.input), encoding='utf-8',
+                           capture_output=True, check=True, env=env, cwd=ROOT)
+        counter = Path(self.temp.name) / '.model-preflight' / (self.session + '.count')
+        self.assertEqual(counter.read_text().strip(), '2')
+        self.assertFalse((scratch / 'model-preflight').exists())
 
     def test_small_selected_policy_stays_inline(self):
         context = self.contexts(self.input, rules=self.policy().as_posix())
@@ -233,7 +249,7 @@ class PosixSettingsFallbackTests(unittest.TestCase):
                 [shell, '-c', setup + '; . "$0"', str(ROOT / 'scripts/add-model-preflight-context.sh')],
                 input=json.dumps({'session_id': 'fallback-' + uuid.uuid4().hex}),
                 text=True, capture_output=True, check=True,
-                env=dict(os.environ, TMPDIR=temp),
+                env=dict(os.environ, HOME=temp),
             )
         context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
         self.assertIn('Current model: unknown', context)
