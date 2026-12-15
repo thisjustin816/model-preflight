@@ -352,14 +352,16 @@ Claude Code only:
 
 ### OpenAI agent surfaces: Codex and ChatGPT Work
 
-The latest stable versions reviewed December 2, 2026, are GPT-6.1 Sol (`gpt-6.1-sol`), GPT-6.1
-Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6 Astra (`gpt-6-astra`). Verify
+The latest stable versions reviewed December 15, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
+Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6.3 Astra (`gpt-6.3-astra`). Verify
 freshness and availability under Current versions within each tier; this list starts that check.
-GPT-6.2 is excluded from this policy because it has performed poorly: never recommend it, and
-treat it as neither the current version nor an upgrade, even where the provider lists it. GPT-6 Sol
-is an older Sol version. Unknown 6.1 access requires the discovery pause, and confirmed 6.1 access
-requires a switch from 6 Sol even for a small task, unless the user explicitly chooses the older
-version.
+Access depends on the client, plan, workspace permissions, and rollout progress: the provider says
+to choose GPT-6.3 Astra where it appears in the picker, and Enterprise and Edu workspaces can
+require admin enablement for newer versions. Unknown access to the current version requires the
+discovery pause. Confirmed access requires a switch from an older version in that family, such as
+GPT-6.1 Sol or GPT-6.2 Astra, even for a small task, unless the user explicitly chooses the older
+version. When the current version is unavailable, ask once whether to continue on the named older
+version or stop; reuse that choice within its accepted scope.
 
 The starting pairs below are policy judgments informed by the
 [Work and Codex selection guide](https://learn.chatgpt.com/docs/model-selection).
