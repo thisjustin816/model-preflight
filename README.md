@@ -281,9 +281,11 @@ Those are policy choices, not claims that every product has the same default. Th
 on for the current models in Code and chat, so their pauses omit that control. See
 [Claude model configuration](https://code.claude.com/docs/en/model-config) for provider guidance.
 
-In Work and Codex, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Luna, and GPT-6 Astra are the reviewed
-versions. GPT-6.2 is excluded because it has performed poorly; preflight never recommends it,
-even where the provider lists it. Preflight verifies freshness and access before task work.
+In Work and Codex, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna, and GPT-6.3 Astra are the reviewed
+versions. Preflight verifies freshness and access before task work. Access depends on the client,
+plan, workspace permissions, and rollout progress, and Enterprise and Edu can require admin
+enablement. Unknown access prompts one question; an unavailable current version requires an
+explicit choice to continue on a named older version.
 
 Code cleanup, flaky-test fixes, and CI improvements are useful examples. Sol medium remains
 the starting pair for normal work, including known
@@ -292,7 +294,7 @@ hard-question exception starts with Astra medium. Further effort needs its own t
 justification. Sol high and extra high remain manual options when a concrete task or budget
 tradeoff justifies them over both Sol medium and Astra light. These starting pairs are routing
 judgments, not a measured quality or cost ranking. Luna high is the mechanical starting pair.
-GPT-6 Sol requires an explicit choice to use an older version, even for a small task. The policy's starting efforts differ from some product defaults: new
+Older versions such as GPT-6.1 Sol and GPT-6.2 Astra require an explicit choice, even for a small task. The policy's starting efforts differ from some product defaults: new
 Work chats use Sol light on supported consumer plans and medium in enabled Enterprise workspaces.
 See the official [model guidance](https://learn.chatgpt.com/docs/models?surface=web)
 and [task and effort examples](https://learn.chatgpt.com/docs/model-selection).
