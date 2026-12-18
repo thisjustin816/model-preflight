@@ -266,6 +266,16 @@ release or control change that could affect the policy, and when asked to review
 guidance. It covers both vendors, separates product availability from account access, and records
 why each switching criterion changes or stays the same.
 
+A weekly workflow, [model-releases.yml](.github/workflows/model-releases.yml), runs
+`scripts/check_model_releases.py`. It compares the newest Claude and OpenAI versions on the
+vendors' official pages with the versions the policy lists. A newer release, or a page it cannot
+read, fails the run and opens an issue. That red run and issue are a record, not a notification,
+and the script never edits the policy. The alert users see is in-session: when the policy's own
+source check finds a release it has not reviewed, the verdict says so once per session and points
+them to this repository.
+The script only knows the family names the policy already lists, so a brand-new family name needs
+a manual look at the vendors' release pages.
+
 The policy lives in [skills/model-preflight/SKILL.md](skills/model-preflight/SKILL.md), which is
 both the skill and the file the hook reads at runtime. Edit it and the next turn uses it. Nothing
 needs rebuilding, and neither hook script holds a copy.

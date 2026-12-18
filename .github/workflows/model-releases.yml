@@ -1,0 +1,48 @@
+name: Model release watch
+
+# Flags a stable model release the policy does not list yet. A red run and an open issue are
+# the record; neither is an alert. Users see a notice in their own sessions (see SKILL.md).
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compare vendor pages with the policy
+        run: python scripts/check_model_releases.py | tee release-report.txt
+        shell: bash
+      - name: Open or refresh the tracking issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Model policy is behind a vendor release
+        shell: bash
+        run: |
+          {
+            echo 'The weekly release watch found a difference. Refresh the policy with docs/model-policy-maintenance.md, then close this issue.'
+            echo
+            echo '```'
+            cat release-report.txt
+            echo '```'
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > issue-body.md
+          number=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file issue-body.md
+          else
+            gh issue create --title "$TITLE" --body-file issue-body.md
+          fi

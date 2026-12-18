@@ -31,3 +31,6 @@ jobs:
         run: |
           python scripts/check_release_version.py
           python -m unittest discover -s tests -p test_release_version.py
+      - name: Check the model release watcher
+        shell: pwsh
+        run: python -m unittest discover -s tests -p test_model_releases.py

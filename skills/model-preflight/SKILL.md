@@ -260,6 +260,15 @@ waive this requirement. Apply it separately to subagents in their runtime; paren
 not prove subagent access. Pass established release evidence in a delegated brief so the agent
 can reuse it. Never silently change a picker or configuration to satisfy the check.
 
+The reviewed lists below are dated and can fall behind a release. When the source check, host
+metadata, or the user shows a stable release newer than the reviewed list for this surface, say
+so once per session in the verdict: name the release, say this policy has not reviewed it, and
+suggest opening an issue at https://github.com/thisjustin816/model-preflight so the maintainer
+can refresh it. Treat the release as the current version of its family and keep that family's
+tier. Mark its starting effort as unreviewed. A family or tier this policy does not name has no
+mapping: keep the reviewed model and do not invent a tier. The notice does not by itself change
+the task tier or effort, and it covers stable releases only.
+
 ### Claude
 
 The latest stable versions reviewed November 9, 2026, are Haiku 5.5, Sonnet 5.5, Opus 5.5,
@@ -352,7 +361,7 @@ Claude Code only:
 
 ### OpenAI agent surfaces: Codex and ChatGPT Work
 
-The latest stable versions reviewed December 15, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
+The latest stable versions reviewed December 18, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6.3 Astra (`gpt-6.3-astra`). Verify
 freshness and availability under Current versions within each tier; this list starts that check.
 Access depends on the client, plan, workspace permissions, and rollout progress: the provider says
@@ -411,7 +420,10 @@ that does not establish one default for every Codex client.
   rules above. API effort support alone does not establish product control support.
   Ultra, where offered, is above max. The picker renders low as light and xhigh as
   extra high, so use those labels when telling the user what to select, and canonical terms in
-  config or API settings.
+  config or API settings. Astra's efforts also vary by plan: the provider's example shows Light
+  and Medium on Plus and an added Pro setting on Pro. Fast mode raises token speed at the same
+  effort, and Persistent mode lets Codex work through several stages unattended. Neither is an
+  effort or a tier change, so mention them only when the user asks about speed or long runs.
 - In an interactive Codex CLI session, use `/model`. In Work and GUI clients, name the recommended
   model and effort pair. Use a matching slider preset when available; otherwise direct the user
   to select the model and effort individually, using Advanced where available. Do not invent a
