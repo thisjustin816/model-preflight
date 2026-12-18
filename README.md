@@ -269,9 +269,10 @@ why each switching criterion changes or stays the same.
 A weekly workflow, [model-releases.yml](.github/workflows/model-releases.yml), runs
 `scripts/check_model_releases.py`. It compares the newest Claude and OpenAI versions on the
 vendors' official pages with the versions the policy lists. A newer release, or a page it cannot
-read, fails the run and opens an issue; the failed run is what notifies the maintainer. It never
-edits the policy. Meanwhile the policy tells users in the verdict when its own source check finds
-a release the policy has not reviewed, once per session, and points them to this repository.
+read, fails the run and opens an issue. That red run and issue are a record, not a notification,
+and the script never edits the policy. The alert users see is in-session: when the policy's own
+source check finds a release it has not reviewed, the verdict says so once per session and points
+them to this repository.
 The script only knows the family names the policy already lists, so a brand-new family name needs
 a manual look at the vendors' release pages.
 

@@ -1,7 +1,7 @@
 name: Model release watch
 
-# Flags a stable model release the policy does not list yet. The failed run is the alert:
-# GitHub emails the account that last edited this schedule. The issue keeps the details.
+# Flags a stable model release the policy does not list yet. A red run and an open issue are
+# the record; neither is an alert. Users see a notice in their own sessions (see SKILL.md).
 on:
   schedule:
     - cron: '17 14 * * 1'
