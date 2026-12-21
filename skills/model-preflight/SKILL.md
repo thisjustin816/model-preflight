@@ -102,7 +102,8 @@ Those lines, with the omissions and optional usage context below, are the output
 value for every capitalized placeholder and copy nothing else from this template, including the
 words that describe when a line applies. Give exactly one primary model and, where available,
 one effort. An Astra or top-tier recommendation may also carry the brief allowance context and single
-viable conservation option described above; do not offer a ladder of models or efforts. Put that
+viable conservation option described above; do not offer a ladder of models or efforts. The Claude
+route's Mythos sentence is the one permitted alternative in the reason line. Put the allowance
 context and option before the final pause line. When an option is offered, use this final line:
 "I'll pause here. Switch to the recommended setting, then reply **y**, or choose the conservation
 option." Preserve the bold formatting on every setting. Recommend effort only when the selected
@@ -310,6 +311,27 @@ Claude Code defaults do not establish defaults in chat, Cowork, or the API.
   alone does not make it top-tier.
   Fable can decide a hard plan and Opus execute settled work. Reserve max for a rare, exceptionally
   complex problem or the user's quality-first choice.
+- **Mythos 5.2 in place of Fable, for security work only**: the same underlying model as Fable 5.2,
+  offered only to accounts approved through a program such as Anthropic's
+  [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program).
+  This is an exception inside the top tier, not a higher tier. Use it, at Fable's starting effort,
+  when a security task qualifies for Fable, or when Fable's safeguards refuse defensive work that
+  the user's approved access covers or move it to a fallback model. Other security work stays on
+  the pairs above.
+  - **Access**: recommend Mythos outright only when the host or the user has established that this
+    account and surface offer it. When that is unknown, do not ask or pause to find out. Keep the
+    Fable recommendation and add one sentence to its reason line: "If your picker lists Mythos 5.2,
+    choose it instead at the same effort." A **y** then accepts either model. When Mythos is
+    unavailable, use Fable and do not mention it.
+  - **Limits**: approval covers specific work, and Anthropic's Usage Policy still applies. Do not
+    suggest Mythos to get around a refusal of work outside that approval. If Mythos also refuses,
+    report the refusal instead of trying other models.
+  - **Data and allowance**: say in the recommendation that prompts and outputs are kept for at
+    least 30 days by default, as they are on Fable 5.2 and Opus 5.6. On Max and Ultra it draws on
+    the same weekly allowance as Fable; on Pro it needs usage credits.
+  - **Everything else**: treat an active Mythos session as Fable when checking the tier, and do not
+    switch between the two for work outside security. Omit the Thinking line, since Thinking is
+    always on. Select it in the picker; Claude Code's documentation lists no Mythos alias.
 
 For a task that does not already require escalation, first ensure the model can check its output,
 then consider one effort step before changing families. For escalated work outside the
