@@ -55,6 +55,8 @@ context and optional conservation path for a top-tier recommendation.
 | Claude Code | Plugin hook and skill | Hook needs the scripts and shell prerequisites in its execution environment |
 | Claude Cowork | Plugin hook and skill | Hook needs those same prerequisites; use the skill where they are absent |
 | Claude chat on web or Desktop | Plugin skill | Plugin hooks and subagents do not run in chat |
+| Claude Project, local thread | Plugin hook and skill, as in Claude Code | Needs Claude Code v2.1.302 or later on that machine; the hook often reports no current model, so state the thread's setting in the project instructions |
+| Claude Project, cloud thread | Repository `CLAUDE.md` or an account-enabled skill or plugin | Local plugin hooks, skills, and MCP servers do not reach it; whether an account-enabled plugin's hook runs is unverified |
 | Local Codex CLI or desktop | Trusted plugin hook and skill | Both orchestration and execution must support local hooks |
 | Local ChatGPT Work | Trusted plugin hook and skill | Requires local orchestration, available scripts, and shell prerequisites |
 | Hosted or cloud-orchestrated Work | Plugin skill | Plugin command hooks do not run, even when tools execute locally |

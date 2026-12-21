@@ -336,9 +336,24 @@ Settings on every Claude surface:
 - **Where to switch** depends on the surface, so name the control the user will see. In claude.ai
   chat and Cowork, use the native model menu and whatever effort or extended thinking controls
   it exposes; there is no `/model` command. In Claude Code, use `/model` and `/effort`, or the
-  extension's picker. Name a Thinking switch only where that model and surface offer one.
+  extension's picker. In a Claude Project, change a thread through that thread's own model picker
+  and the coordinator through Project settings. Name a Thinking switch only where that model and
+  surface offer one.
 
 Claude Code only:
+
+- **Claude Projects** run work as threads under one coordinator conversation. A thread is a
+  delegation route, so apply these triggers to its task. A thread's model and effort come from the
+  Project's Threads setting, the task prompt, or the thread's picker, and the docs call these
+  instructions Claude keeps to, not enforced settings. Treat a thread's setting as unverified
+  unless the thread reports it. A local thread is a Claude Code session on the user's machine,
+  connected through Remote Control, so it runs the local hook and skill. A cloud thread has no
+  local plugins, hooks, skills, or MCP servers; the policy reaches it only through a repository's
+  `CLAUDE.md` or a skill or plugin enabled on the user's account, and whether an account-enabled
+  plugin's hook runs there is unverified. The hook often reports no current model in a thread. Take
+  the setting from the project instructions or the task brief and label it unverified; do not infer
+  it from defaults. Give the coordinator the ordinary tier unless Escalate matches the coordination
+  itself.
 
 - **Ultracode** is a toggle beside effort rather than a level on it: with it on, the session plans a
   dynamic multi-agent workflow for each substantive task at whatever effort it runs at. The VS Code
