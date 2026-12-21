@@ -285,10 +285,11 @@ needs rebuilding, and neither hook script holds a copy.
 The tier table there is one person's mapping of task shapes to models. Yours will differ. Rewrite
 the `## Tiers` section and leave the rest, or rewrite all of it.
 
-For Claude, general coding and knowledge work starts on Opus 5.5 at medium. Clear, scoped work
-and interactive chat use Sonnet 5.5 at medium. Haiku 5.5 uses low for trivial work and medium for
-high-volume extraction or bounded reading. Substantive escalations use Opus high; the hardest
-decisions use Fable 5.2, starting at medium in Claude Code and retaining high in chat and Cowork.
+For Claude, general coding and knowledge work starts on Opus 5.6 at medium. Clear, scoped work
+and interactive chat use Sonnet 5.6 at medium. Haiku 5.5 uses low for trivial work and medium for
+high-volume extraction or bounded reading. Substantive escalations use Opus high, then extra high
+if a serious attempt falls short. The hardest decisions use Fable 5.2, starting at medium in
+Claude Code and retaining high in chat and Cowork.
 Those are policy choices, not claims that every product has the same default. Thinking is fixed
 on for the current models in Code and chat, so their pauses omit that control. See
 [Claude model configuration](https://code.claude.com/docs/en/model-config) for provider guidance.
