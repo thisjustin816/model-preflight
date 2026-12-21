@@ -12,7 +12,7 @@ WATCH = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(WATCH)
 
 POLICY = (ROOT / 'skills/model-preflight/SKILL.md').read_text(encoding='utf-8')
-CLAUDE_PAGE = 'Opus 5.5 and Sonnet 5.5 and Haiku 5.5 and Fable 5.2. Older Opus 4.6.'
+CLAUDE_PAGE = 'Opus 5.6 and Sonnet 5.6 and Haiku 5.5 and Fable 5.2. Older Opus 4.6.'
 OPENAI_PAGE = 'GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna, GPT-6.3 Astra, earlier GPT-6.2 Astra.'
 
 
@@ -40,8 +40,8 @@ class ReleaseWatchTests(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(len(ahead), 1)
         self.assertIn('GPT-6.4 Astra', ahead[0])
-        ahead, _ = WATCH.check(POLICY, pages(claude=CLAUDE_PAGE + ' Opus 5.6'))
-        self.assertIn('Opus 5.6', ahead[0])
+        ahead, _ = WATCH.check(POLICY, pages(claude=CLAUDE_PAGE + ' Opus 99.0'))
+        self.assertIn('Opus 99.0', ahead[0])
 
     def test_numeric_not_string_comparison(self):
         self.assertTrue(WATCH.newer({'Opus': (5, 5)}, {'Opus': (5, 10)}))

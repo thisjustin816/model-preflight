@@ -271,7 +271,7 @@ the task tier or effort, and it covers stable releases only.
 
 ### Claude
 
-The latest stable versions reviewed November 9, 2026, are Haiku 5.5, Sonnet 5.5, Opus 5.5,
+The latest stable versions reviewed December 21, 2026, are Haiku 5.5, Sonnet 5.6, Opus 5.6,
 and Fable 5.2. Verify freshness and account access under Current versions within each tier.
 The starting pairs below are routing judgments informed by Anthropic's task guidance;
 Claude Code defaults do not establish defaults in chat, Cowork, or the API.
@@ -283,9 +283,10 @@ Claude Code defaults do not establish defaults in chat, Cowork, or the API.
   omit unsupported controls. Keep the execution-mode support gate in Downshift.
 - **Sonnet at medium**: the scoped-work starting pair for spec-driven features, bounded bug fixes,
   editing, exploration, repeatable reviews, interactive chat, explanations, and ordinary summaries.
-  Use it when the work and success criteria are clear and no Escalate trigger applies. For everyday
-  documents, slides, and spreadsheets, start at high outside Claude Code; medium is the Code
-  starting point. Raise effort for a concrete reasoning need, not routine verification alone.
+  Use it when the work and success criteria are clear and no Escalate trigger applies. Start at
+  medium on every surface, including for everyday documents, slides, and spreadsheets. Low is the
+  option that conserves usage on simple scoped work; it checks its own work less. Raise effort for
+  a concrete reasoning need, not routine verification alone.
 - **Opus at medium**: the default for general coding and knowledge work whose path still needs
   investigation, including everyday debugging, feature work requiring ongoing judgment, and
   computer-use workflows. Choose Sonnet for the scoped cases above. A clear spec alone does not
@@ -294,30 +295,38 @@ Claude Code defaults do not establish defaults in chat, Cowork, or the API.
   Escalate trigger already requires a stronger pair.
 - **Opus at high, Thinking on**: the escalated tier for any task an Escalate trigger matches but
   does not send to the top tier, including long-context synthesis. Explain the substantive
-  reasoning need beyond medium under Pause. Effort names are calibrated per model; do not
-  carry a previous generation's effort forward as an equivalent setting.
+  reasoning need beyond medium under Pause. When a serious attempt at high falls short, take one
+  step to extra high before leaving Opus; the escalated tier has failed only after that step.
+  Effort names are calibrated per model; do not carry a previous generation's effort forward as an
+  equivalent setting.
 - **Fable at medium in Claude Code; high in chat and Cowork**: the top-tier starting pair for
   Escalate's hard-question exception, including major migrations with costly rollback and hard
   architecture or scientific decisions. Route directly here when that exception applies; no
-  failed Opus attempt is required. An escalated task that Opus high seriously attempted and
-  failed also qualifies. Fable 5.2 defaults to medium in Code and high on the API; the API default
-  does not prove a chat or Cowork default. High in those products retains this policy's prior
-  starting point. Explain any increase above the starting pair separately. Reassess a long
-  unattended run's sustained judgment needs; duration or file count alone does not make it top-tier.
+  failed Opus attempt is required. An escalated task that Opus seriously attempted at high and
+  then extra high without resolving it also qualifies. Fable 5.2 defaults to medium in Code and
+  high on the API; the API default does not prove a chat or Cowork default. High in those products
+  retains this policy's prior starting point. Explain any increase above the starting pair
+  separately. Reassess a long unattended run's sustained judgment needs; duration or file count
+  alone does not make it top-tier.
   Fable can decide a hard plan and Opus execute settled work. Reserve max for a rare, exceptionally
   complex problem or the user's quality-first choice.
 
 For a task that does not already require escalation, first ensure the model can check its output,
-then consider one effort step before changing families. Before raising Opus beyond high, consider
-Fable 5.2 at its lower starting effort and explain the task-specific tradeoff. Do not require that
-trial when Escalate already warrants Fable. Neither benchmarks nor API token prices establish
-cost per finished task or subscription savings for the user's work.
+then consider one effort step before changing families. For escalated work outside the
+hard-question exception, raise Opus 5.6 to extra high before moving to Fable 5.2, in line with
+[Anthropic's model selection guide](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model).
+Do not require that step when the exception already warrants Fable. Neither benchmarks nor API
+token prices establish cost per finished task or subscription savings for the user's work.
 
 On Claude, switching model families creates a new model-specific prompt cache for the conversation.
 Prefer a natural task boundary, a compacted context, or a fresh brief where useful. An effort-only
 change can behave differently by model and client; do not assume it has the same cache cost.
-A move down from Fable 5.2 drops its preserved reasoning on the API, so include decisions and
-constraints in the handoff. Do not extrapolate API history behavior to every product surface.
+In Claude Code with a subscription or API key, an effort change on the current models keeps the
+cache by default, which favors an effort step over a model switch mid-session.
+On the API, Opus 5.6 can read reasoning preserved from Fable 5.2 and Sonnet 5.6, but no other model
+can read reasoning from Opus 5.6, and only Opus 5.6 can read it from Sonnet 5.6. Include decisions
+and constraints in the handoff whenever a switch drops it. Do not extrapolate API history behavior
+to every product surface.
 
 Settings on every Claude surface:
 
@@ -326,7 +335,7 @@ Settings on every Claude surface:
   Reserve max for demanding quality-first work where extra latency and possible overthinking
   are acceptable.
 - **Thinking** can be fixed on or separately selectable, depending on the selected model and
-  surface. In Claude Code and Claude chat, Haiku 5.5, Sonnet 5.5, Opus 5.5, and Fable models
+  surface. In Claude Code and Claude chat, Haiku 5.5, Sonnet 5.6, Opus 5.6, and Fable models
   keep Thinking on; omit the Thinking line in their switch pauses. API-only disable options
   do not establish a product toggle. Check Cowork's current controls separately.
   Where selectable, turn it on for implementation, review, exploration, debugging,
@@ -368,6 +377,11 @@ Claude Code only:
   aliases fable, opus, sonnet, and haiku, never a dated snapshot.
 - An alias can resolve to an older release on a different provider or client. Check its actual
   resolution against current provider guidance; the alias name alone does not prove freshness.
+  Opus 5.6 and Sonnet 5.6 need Code v2.1.354 or later; an older client, including one on a release
+  channel that has not reached that version, resolves `opus` and `sonnet` to earlier models, so
+  recommend updating it. Enterprise plans default to Opus 5.5 until the organization allows 5.6,
+  fast mode can start a new session on Opus 5.5, and a Claude apps gateway serves the versions its
+  operator lists.
   Fable 5.2 needs Code v2.1.321 or later. The `fable` alias still resolves to Fable 5 through
   Claude apps gateway unless configured otherwise; verify that gateway serves 5.2 before
   selecting its current model ID. Haiku still resolves to 4.5 on some third-party providers.
