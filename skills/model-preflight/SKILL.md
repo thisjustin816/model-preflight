@@ -377,11 +377,15 @@ Claude Code only:
   aliases fable, opus, sonnet, and haiku, never a dated snapshot.
 - An alias can resolve to an older release on a different provider or client. Check its actual
   resolution against current provider guidance; the alias name alone does not prove freshness.
-  Opus 5.6 and Sonnet 5.6 need Code v2.1.354 or later; an older client, including one on a release
-  channel that has not reached that version, resolves `opus` and `sonnet` to earlier models, so
-  recommend updating it. Enterprise plans default to Opus 5.5 until the organization allows 5.6,
-  fast mode can start a new session on Opus 5.5, and a Claude apps gateway serves the versions its
-  operator lists.
+  Anthropic says to use Code v2.1.354 or later with Opus 5.6 and Sonnet 5.6; before that version
+  the `opus` and `sonnet` aliases resolve to earlier models. The version that counts is the Claude
+  Code binary running the session. The terminal CLI, the desktop app, the VS Code extension's chat
+  panel, and cloud sessions each run their own copy, so one surface can offer 5.6 while another does
+  not. An active 5.6 model settles the question for that session. Where a session shows an earlier
+  model, check that surface's version before recommending an update; do not infer it from another
+  surface or from an update-channel setting. Enterprise plans default to Opus 5.5 until the
+  organization allows 5.6, fast mode can start a new session on Opus 5.5, and a Claude apps gateway
+  serves the versions its operator lists.
   Fable 5.2 needs Code v2.1.321 or later. The `fable` alias still resolves to Fable 5 through
   Claude apps gateway unless configured otherwise; verify that gateway serves 5.2 before
   selecting its current model ID. Haiku still resolves to 4.5 on some third-party providers.
