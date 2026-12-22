@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -43,6 +44,13 @@ OPENAI = {
     'swap': True,
 }
 VENDORS = (CLAUDE, OPENAI)
+# Every host a page or its redirects may use. support.claude.com redirects to claude.com.
+ALLOWED_HOSTS = frozenset({
+    'claude.com',
+    'code.claude.com',
+    'learn.chatgpt.com',
+    'support.claude.com',
+})
 
 
 def parse_version(text):
@@ -89,9 +97,28 @@ def newer(listed, seen):
     }
 
 
+def require_allowed(url):
+    """Raise URLError unless url is https on an allowed host, with no port or credentials."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != 'https' or parts.netloc not in ALLOWED_HOSTS:
+        raise urllib.error.URLError(f'{url} is not an allowed vendor page')
+
+
+class AllowedRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only when its target is also an allowed vendor page."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        require_allowed(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(AllowedRedirects)
+
+
 def fetch(url):
+    require_allowed(url)
     request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with OPENER.open(request, timeout=60) as response:
         return response.read().decode('utf-8', errors='replace')
 
 

@@ -1,7 +1,13 @@
-"""Check the release watcher's parsing without touching the network."""
+"""Check the release watcher's parsing and URL limits without touching the network."""
+from email.message import Message
 import importlib.util
+import io
 from pathlib import Path
 import unittest
+from unittest import mock
+import urllib.error
+import urllib.request
+import urllib.response
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +66,66 @@ class ReleaseWatchTests(unittest.TestCase):
     def test_missing_policy_sentence_is_a_problem(self):
         _, problems = WATCH.check('### Claude\nno sentence\n', pages())
         self.assertTrue(any('reviewed' in line for line in problems))
+
+
+class FetchTests(unittest.TestCase):
+    PAGE = 'https://support.claude.com/en/articles/12138966-release-notes'
+
+    def fetch(self, url, redirects=None):
+        """Fetch url with the network replaced; return (body, URLs requested)."""
+        requested = []
+
+        def https_open(handler, request):
+            requested.append(request.full_url)
+            target = (redirects or {}).get(request.full_url)
+            headers = Message()
+            if target:
+                headers['Location'] = target
+            response = urllib.response.addinfourl(
+                io.BytesIO(b'Opus 5.6'), headers, request.full_url, 302 if target else 200
+            )
+            response.msg = 'Found' if target else 'OK'
+            return response
+
+        with mock.patch.object(urllib.request.HTTPSHandler, 'https_open', https_open):
+            try:
+                return WATCH.fetch(url), requested
+            except urllib.error.URLError as error:
+                return error, requested
+
+    def test_every_vendor_page_is_allowed(self):
+        for vendor in WATCH.VENDORS:
+            for url in vendor['pages']:
+                with self.subTest(url=url):
+                    self.assertEqual(self.fetch(url), ('Opus 5.6', [url]))
+
+    def test_disallowed_urls_are_never_requested(self):
+        for url in (
+            'https://example.com/',
+            'http://code.claude.com/docs',
+            'https://169.254.169.254/latest/meta-data/',
+            'https://code.claude.com.example.com/',
+            'https://code.claude.com@example.com/',
+            'https://code.claude.com:8443/',
+            'file:///etc/hosts',
+        ):
+            with self.subTest(url=url):
+                result, requested = self.fetch(url)
+                self.assertIn('not an allowed vendor page', str(result))
+                self.assertEqual(requested, [])
+
+    def test_allowed_redirect_is_followed(self):
+        target = 'https://claude.com/changelog'
+        self.assertEqual(
+            self.fetch(self.PAGE, {self.PAGE: target}), ('Opus 5.6', [self.PAGE, target])
+        )
+
+    def test_disallowed_redirect_is_not_followed(self):
+        for target in ('https://example.com/', 'http://claude.com/changelog', 'http://127.0.0.1/'):
+            with self.subTest(target=target):
+                result, requested = self.fetch(self.PAGE, {self.PAGE: target})
+                self.assertIn('not an allowed vendor page', str(result))
+                self.assertEqual(requested, [self.PAGE])
 
 
 if __name__ == '__main__':
