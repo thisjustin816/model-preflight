@@ -8,7 +8,8 @@
     Runs both hook scripts against the same rules files and compares the decoded additionalContext
     of each, for the full block on a session's first turn and the short reminder on its second. The
     cases cover the bundled skill, a copy of it with CRLF line endings, a file carrying only two of
-    the three marker bullets, and a missing file, which must produce the NOTE.
+    the three marker bullets, and a missing file, which must produce the NOTE. Each case runs outside
+    and inside a Claude Project session.
 
     Throws when any case differs, naming the case and the first character where the outputs part.
 
@@ -56,6 +57,9 @@ begin {
         if ($LASTEXITCODE -ne 0) {
             throw "$ScriptPath exited with code $LASTEXITCODE for $RulesPath."
         }
+        if (-not $output) {
+            return ''
+        }
         ($output | ConvertFrom-Json).hookSpecificOutput.additionalContext
     }
 }
@@ -86,6 +90,7 @@ process {
     # Git for Windows keeps awk, sed, and the rest beside its sh but off PATH, so the port finds none
     # of them unless that directory leads PATH, as it does inside Git Bash.
     $originalPath = $env:PATH
+    $originalProjectsSession = $env:CLAUDE_CODE_PROJECTS_SESSION
     $env:PATH = ((Split-Path $ShPath) + [System.IO.Path]::PathSeparator + $env:PATH)
 
     try {
@@ -109,8 +114,14 @@ process {
 
         $failures = foreach ($case in $cases.GetEnumerator()) {
             $rulesPath = $case.Value -replace '\\', '/'
-            $sessionIds = @{ pwsh = "parity-$(New-Guid)"; sh = "parity-$(New-Guid)" }
-            foreach ($turn in 1, 2) {
+            $sessionIds = $null
+            foreach ($run in 0..3) {
+                $turn = ($run % 2) + 1
+                $inProject = $run -ge 2
+                if ($turn -eq 1) {
+                    $sessionIds = @{ pwsh = "parity-$(New-Guid)"; sh = "parity-$(New-Guid)" }
+                }
+                $env:CLAUDE_CODE_PROJECTS_SESSION = $inProject ? '1' : $null
                 $pwshContext = Get-HookContext `
                     -ScriptPath $pwshScript `
                     -SessionId $sessionIds.pwsh `
@@ -120,7 +131,7 @@ process {
                     -Shell $ShPath `
                     -SessionId $sessionIds.sh `
                     -RulesPath $rulesPath
-                $label = "$($case.Key), turn $turn"
+                $label = "$($case.Key), turn $turn$($inProject ? ', project session' : '')"
                 if ($pwshContext -ceq $shContext) {
                     Write-Host "Pass: $label"
                     continue
@@ -136,6 +147,7 @@ process {
     }
     finally {
         $env:PATH = $originalPath
+        $env:CLAUDE_CODE_PROJECTS_SESSION = $originalProjectsSession
         Remove-Item -Recurse -Force -Path $fixtureDir.FullName
     }
 

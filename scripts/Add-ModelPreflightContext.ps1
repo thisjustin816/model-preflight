@@ -14,6 +14,10 @@
     between. Context over 2,000 UTF-8 bytes becomes a reference to the selected rules file, which the
     model must read before applying preflight. A reference that cannot fit produces a failure note.
 
+    In a Claude Project session, a short note replaces the check on the same first and fifth-turn
+    cadence, and the turns between get no output. The note tells the coordinator to choose each new
+    thread's model and effort, and tells threads not to run the check.
+
     add-model-preflight-context.sh beside this script is a POSIX port for hosts without pwsh. The
     two must produce the same additionalContext, which tests/Test-HookParity.ps1 checks.
 
@@ -287,12 +291,31 @@ Silence is not a verdict.
         )
     }
 
+    # Threads and their coordinator both have this variable, so one note addresses both. It is observed
+    # in cloud sessions, not documented. Where it is absent, the policy's own Projects rule still applies.
+    $isProjectSession = $env:CLAUDE_CODE_PROJECTS_SESSION -ceq '1' -and $rulesSource
+    if ($isProjectSession -and ($turn % 5) -ne 1) {
+        return
+    }
+
     $additionalContext = (
         "$sessionSettings`n`n" +
         "Use these current settings when available. Never infer a picker setting from local defaults.`n" +
         "Follow the policy's stay, delegation approval, or session-switch decision before proceeding.`n`n" +
         $additionalContext
     )
+
+    if ($isProjectSession) {
+        $additionalContext = (
+            "Model preflight: this is a Claude Project session, so do not run the check, load its skill, state a`n" +
+            "verdict, or pause for a model switch.`n" +
+            "If you are a thread, work on the setting you were started with.`n" +
+            "If you are the coordinator, the user wants you to choose the model and effort for every new thread.`n" +
+            "Before starting one, read the Escalate and Downshift bullets and the ## Tiers section of`n" +
+            "$rulesSource once, then set both silently.`n" +
+            'A model or effort the user names wins.'
+        )
+    }
 
     $utf8 = [Text.Encoding]::UTF8
     if ($utf8.GetByteCount($additionalContext) -gt 2000) {

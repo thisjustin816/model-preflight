@@ -8,7 +8,7 @@ can reach an unresolved security or architecture decision. A session left on a t
 model answers a status question and spends the quota anyway. Neither announces itself, and a check
 that happens silently in the model's head is indistinguishable from one that never happened.
 
-So the check is visible. Every new task gets one sentence naming the setting being kept or
+So the check is visible. Outside a Claude Project, every new task gets one sentence naming the setting being kept or
 recommended and the trigger closest to the task. Model freshness is resolved first. For a tier
 or effort mismatch, the session checks whether an independent agent can do the task at the appropriate setting.
 When that fits, it offers one agent and waits for approval. Work that needs the main session's
@@ -55,8 +55,8 @@ context and optional conservation path for a top-tier recommendation.
 | Claude Code | Plugin hook and skill | Hook needs the scripts and shell prerequisites in its execution environment |
 | Claude Cowork | Plugin hook and skill | Hook needs those same prerequisites; use the skill where they are absent |
 | Claude chat on web or Desktop | Plugin skill | Plugin hooks and subagents do not run in chat |
-| Claude Project, local thread | Plugin hook and skill, as in Claude Code | Needs Claude Code v2.1.302 or later on that machine; the hook often reports no current model, so state the thread's setting in the project instructions |
-| Claude Project, cloud thread | Repository `CLAUDE.md` or an account-enabled skill or plugin | Local plugin hooks, skills, and MCP servers do not reach it; whether an account-enabled plugin's hook runs is unverified |
+| Claude Project, local thread | Plugin hook and skill, as in Claude Code | Needs Claude Code v2.1.302 or later on that machine; the project variable the hook looks for is unverified here, so its reminder can still appear, and the policy tells the thread to skip the check |
+| Claude Project, coordinator and cloud threads | Account-enabled plugin's hook and skill, or a repository `CLAUDE.md` | Local plugins and skills do not reach them; the hook sends the [project note](#in-a-claude-project) instead of the check |
 | Local Codex CLI or desktop | Trusted plugin hook and skill | Both orchestration and execution must support local hooks |
 | Local ChatGPT Work | Trusted plugin hook and skill | Requires local orchestration, available scripts, and shell prerequisites |
 | Hosted or cloud-orchestrated Work | Plugin skill | Plugin command hooks do not run, even when tools execute locally |
@@ -81,6 +81,25 @@ The triggers cover everyday chat as well as code. Summaries, drafting, explanati
 advice stay on the default tier. Medical, legal, financial, or safety questions, research that has
 to reconcile conflicting sources, and synthesis across long documents escalate. Quick facts and
 reformatting suit the smallest model.
+
+### In a Claude Project
+
+The coordinator chooses each new thread's model and effort from the policy's tiers when it starts
+the thread, and says nothing about it. Threads do not run the check, state a verdict, or pause. A
+model or effort you name wins.
+
+In cloud sessions the hook recognizes a project by `CLAUDE_CODE_PROJECTS_SESSION=1`. It then sends
+a short note on the first turn and every fifth turn after, and nothing on the turns between. Claude
+Code sets that variable but does not document it. If it goes away, the hook sends its normal
+reminder again and the policy text still exempts project sessions.
+
+A coordinator can treat setting a model as something to do only when you ask. The note and the
+policy both say that you want it. Where neither reaches the coordinator, for example because the
+plugin is not enabled on your account, add this to the project's instructions:
+
+> Choose the model and effort for every new thread yourself, matched to its task, and set both when
+> you start it. Don't explain the choice. A model or effort I name wins. Threads don't run model
+> preflight, state a verdict, or pause for a model switch.
 
 ## Requirements
 
@@ -243,7 +262,8 @@ waits for your `y` or an explicit choice of an offered conservation path.
 
 ## What it injects
 
-On the first turn of a session and every fifth turn after, the hook prepares the trigger list, tier
+In a Claude Project the hook sends the note described [above](#in-a-claude-project). Everywhere
+else, on the first turn of a session and every fifth turn after, the hook prepares the trigger list, tier
 table, and pause format. Between those, it prepares a short reminder carrying the Re-check line.
 Every message, including its metadata, is limited to 2,000 UTF-8 bytes to stay below host output
 limits even for multibyte text.

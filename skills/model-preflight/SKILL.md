@@ -1,6 +1,6 @@
 ---
 name: model-preflight
-description: Check that the selected model is current within its task tier and its effort fits the work, state a one-sentence verdict, and offer an independent agent or pause for a session switch when needed. Use at the start of every new task or question, coding or not, including summarizing a web page or document, research, drafting, everyday advice, and medical, legal, or financial questions. Use it again when a task grows into a different one, such as a question whose stakes rise, a second repository, or a failure still unexplained after reading the code. Applies in Claude chat, Cowork, Claude Code, Codex, ChatGPT Work, and ChatGPT Chat. When a model preflight hook block is already present, follow its delivery instructions; it may direct you to read this policy.
+description: Check that the selected model is current within its task tier and its effort fits the work, state a one-sentence verdict, and offer an independent agent or pause for a session switch when needed. Use at the start of every new task or question, coding or not, including summarizing a web page or document, research, drafting, everyday advice, and medical, legal, or financial questions. Use it again when a task grows into a different one, such as a question whose stakes rise, a second repository, or a failure still unexplained after reading the code. Applies in Claude chat, Cowork, Claude Code, Codex, ChatGPT Work, and ChatGPT Chat. In a Claude Project, threads skip it and the coordinator uses its tiers to choose each new thread's model and effort. When a model preflight hook block is already present, follow its delivery instructions; it may direct you to read this policy.
 ---
 
 # Model Preflight
@@ -20,6 +20,10 @@ A tier above what the task warrants is as much a mismatch as one below it, becau
 spent whether or not the answer would differ.
 
 ## Pause
+
+In a Claude Project, skip this section. The coordinator chooses each thread's model and effort when
+it starts the thread, and neither it nor a thread states a verdict or pauses. Follow the Claude
+Projects bullet under Tiers instead.
 
 At the start of every new task, check model freshness under Tiers and compare the active model
 and effort with what the task warrants, before answering and before any skill or mode
@@ -373,18 +377,22 @@ Settings on every Claude surface:
 
 Claude Code only:
 
-- **Claude Projects** run work as threads under one coordinator conversation. A thread is a
-  delegation route, so apply these triggers to its task. A thread's model and effort come from the
-  Project's Threads setting, the task prompt, or the thread's picker, and the docs call these
-  instructions Claude keeps to, not enforced settings. Treat a thread's setting as unverified
-  unless the thread reports it. A local thread is a Claude Code session on the user's machine,
-  connected through Remote Control, so it runs the local hook and skill. A cloud thread has no
-  local plugins, hooks, skills, or MCP servers; the policy reaches it only through a repository's
-  `CLAUDE.md` or a skill or plugin enabled on the user's account, and whether an account-enabled
-  plugin's hook runs there is unverified. The hook often reports no current model in a thread. Take
-  the setting from the project instructions or the task brief and label it unverified; do not infer
-  it from defaults. Give the coordinator the ordinary tier unless Escalate matches the coordination
-  itself.
+- **Claude Projects** run work as threads under one coordinator conversation, so the choice belongs
+  where a thread starts. The user wants the coordinator to choose the model and effort for every new
+  thread. This standing instruction is the request that a thread-starting tool may require before
+  either is set, so do not wait to be asked again.
+  - Coordinator: match each new thread's task against the three triggers, take the model and effort
+    from the Claude tiers above, and set both when starting the thread. Choose a model the tool
+    offers, preferring the newest version in its tier, and set effort only where the tool accepts it.
+    Do this silently: no verdict, freshness lookup, agent offer, or pause. A model or effort the user
+    names wins. Leave running threads and the coordinator's own setting alone unless the user asks.
+  - Thread: do the task on the setting it was started with. Do not run the check, state a verdict, or
+    pause for a switch, at the start or at a Re-check moment. If a serious attempt fails and a
+    stronger setting would plausibly help, tell the coordinator what failed and what it needs. The
+    coordinator can start a new thread on the stronger setting.
+  - The Project's Threads and Coordinator settings are the defaults, and each thread has its own
+    model picker for a change the user wants to make. This exemption covers only the check. It does
+    not authorize starting threads, spawning agents, or changing permissions.
 
 - **Ultracode** is a toggle beside effort rather than a level on it: with it on, the session plans a
   dynamic multi-agent workflow for each substantive task at whatever effort it runs at. The VS Code
