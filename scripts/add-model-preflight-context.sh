@@ -190,9 +190,24 @@ Silence is not a verdict.'
     context="$context$missing_note"
 fi
 
+# Threads and their coordinator both have this variable, so one note addresses both. It is observed
+# in cloud sessions, not documented. Where it is absent, the policy's own Projects rule still applies.
+if [ "${CLAUDE_CODE_PROJECTS_SESSION-}" = 1 ] && [ -n "$rules_source" ]; then
+    [ $((turn % 5)) -eq 1 ] || exit 0
+    project_note="Model preflight: this is a Claude Project session, so do not run the check, load its skill, state a
+verdict, or pause for a model switch.
+If you are a thread, work on the setting you were started with.
+If you are the coordinator, the user wants you to choose the model and effort for every new thread.
+Before starting one, read the Escalate and Downshift bullets and the ## Tiers section of
+$rules_source once, then set both silently.
+A model or effort the user names wins."
+fi
+
 context="$session_settings$nl${nl}Use these current settings when available. Never infer a picker setting from local defaults.
 Follow the policy's stay, delegation approval, or session-switch decision before proceeding.
 $nl$context"
+
+[ -z "${project_note-}" ] || context=$project_note
 
 context_bytes=$(printf '%s' "$context" | wc -c)
 if [ "$context_bytes" -gt 2000 ]; then

@@ -10,6 +10,9 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# The suite can itself run inside a Claude Project session, which changes what the hook sends.
+os.environ.pop('CLAUDE_CODE_PROJECTS_SESSION', None)
+
 
 class SessionSettingsTests(unittest.TestCase):
     def setUp(self):
@@ -19,7 +22,7 @@ class SessionSettingsTests(unittest.TestCase):
         self.session = 'settings-' + uuid.uuid4().hex
         self.input = {'session_id': self.session, 'turn_id': 'current', 'model': 'gpt-6-sol'}
 
-    def contexts(self, data, turn=1, rules=None):
+    def contexts(self, data, turn=1, rules=None, project=None):
         shell = shutil.which('sh')
         self.assertIsNotNone(shell, 'Install sh to verify the POSIX implementation')
         commands = [[shell, str(ROOT / 'scripts/add-model-preflight-context.sh')]]
@@ -35,6 +38,8 @@ class SessionSettingsTests(unittest.TestCase):
             # Separate counters while preserving the session identity checked in the transcript.
             env = dict(os.environ, HOME=self.temp.name, TEMP=self.temp.name)
             env['PATH'] = str(Path(shell).parent) + os.pathsep + env['PATH']
+            if project is not None:
+                env['CLAUDE_CODE_PROJECTS_SESSION'] = project
             directory = 'model-preflight' if os.name == 'nt' and command[0] == pwsh else '.model-preflight'
             counter = Path(self.temp.name) / directory / (self.session + '.count')
             counter.unlink(missing_ok=True)
@@ -43,7 +48,8 @@ class SessionSettingsTests(unittest.TestCase):
                 counter.write_text('1\n')
             result = subprocess.run(command, input=json.dumps(payload), encoding='utf-8',
                                     capture_output=True, check=True, env=env, cwd=ROOT)
-            outputs.append(json.loads(result.stdout)['hookSpecificOutput']['additionalContext'])
+            outputs.append(json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
+                           if result.stdout.strip() else '')
         self.assertEqual(outputs[0], outputs[1])
         self.assertLessEqual(len(outputs[0].encode('utf-8')), 2000)
         return outputs[0]
@@ -91,6 +97,27 @@ class SessionSettingsTests(unittest.TestCase):
         self.assertIn('SMALL_TIER', context)
         self.assertIn('Wait for y.', context)
         self.assertNotIn('read the policy', context)
+
+    def test_project_session_replaces_check_with_coordinator_note(self):
+        context = self.contexts(self.input, rules=self.policy(), project='1')
+        self.assertIn('do not run the check', context)
+        self.assertIn('choose the model and effort for every new thread', context)
+        self.assertIn('chosen rules [approved].md once', context)
+        self.assertNotIn('Current model:', context)
+        self.assertNotIn('Silence is not a verdict', context)
+
+    def test_project_session_is_silent_between_notes(self):
+        self.assertEqual('', self.contexts(self.input, turn=2, rules=self.policy(), project='1'))
+
+    def test_other_project_values_keep_the_check(self):
+        for value in ('', '0'):
+            with self.subTest(value=value):
+                context = self.contexts(self.input, turn=2, rules=self.policy(), project=value)
+                self.assertIn('Silence is not a verdict', context)
+
+    def test_project_session_reports_missing_policy(self):
+        missing = Path(self.temp.name) / 'missing.md'
+        self.assertIn('NOTE:', self.contexts(self.input, turn=2, rules=missing, project='1'))
 
     def test_wrappers_do_not_require_pause_for_every_trigger(self):
         for turn, tiers in ((1, 'SMALL_TIER'), (2, 'SMALL_TIER'), (1, 'LARGE_TIER ' * 1000)):
