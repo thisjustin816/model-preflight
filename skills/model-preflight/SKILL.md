@@ -276,7 +276,7 @@ the task tier or effort, and it covers stable releases only.
 
 ### Claude
 
-The latest stable versions reviewed December 21, 2026, are Haiku 5.5, Sonnet 5.6, Opus 5.6,
+The latest stable versions reviewed December 29, 2026, are Haiku 5.5, Sonnet 5.6, Opus 5.6,
 and Fable 5.2. Verify freshness and account access under Current versions within each tier.
 The starting pairs below are routing judgments informed by Anthropic's task guidance;
 Claude Code defaults do not establish defaults in chat, Cowork, or the API.
@@ -424,7 +424,7 @@ Claude Code only:
 
 ### OpenAI agent surfaces: Codex and ChatGPT Work
 
-The latest stable versions reviewed December 18, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
+The latest stable versions reviewed December 29, 2026, are GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1
 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), and GPT-6.3 Astra (`gpt-6.3-astra`). Verify
 freshness and availability under Current versions within each tier; this list starts that check.
 Access depends on the client, plan, workspace permissions, and rollout progress: the provider says
@@ -441,37 +441,36 @@ They are not measured equivalences between generations or universal product defa
 chats default to Sol light on supported consumer plans and medium in enabled Enterprise workspaces;
 that does not establish one default for every Codex client.
 
-- Sol with medium reasoning is the default tier for implementation, review, explanations,
-  drafting, and ordinary research. Use the current stable Sol version for repeated,
-  long-running work across code, apps, and documents, including code cleanup, flaky-test fixes,
-  and CI improvement. Known release steps and settled implementation plans stay here even when
-  they span files or repositories. When the task meets Escalate, use Astra at light as the
-  stronger-model starting pair below; do not automatically insert Sol at high or extra high.
+- Astra with medium reasoning is the ordinary development starting pair. Use it for
+  implementation that requires choosing behavior, debugging that needs investigation,
+  reviews that judge correctness, and tests that exercise interactions or regressions.
+  Explain which behavior requires judgment. A small diff can still change a contract.
+- Sol with medium reasoning is the scoped coding and general non-code starting pair.
+  Use it for predictable, low-risk edits with a known solution and straightforward checks,
+  routine configuration and documentation, explanations, drafting, and ordinary research.
+  A settled plan fits here only while execution remains predictable. For example, updating
+  a documented CI setting fits Sol. Diagnosing why CI misses a regression fits Astra medium.
 - Terra with medium reasoning suits routine work that favors speed and efficiency, especially
   read-heavy exploration and supporting-document scans.
-- Luna with high reasoning is the mechanical starting pair for clear, repeatable work: predetermined
-  commands, format-only edits, status checks, extraction, and structured summaries.
-- Astra with light reasoning is the escalated starting pair for work requiring stronger judgment
-  under Escalate. Explain the actual ambiguity, interacting decisions, or failure risk that
-  warrants moving beyond Sol at medium. This starting pair is a routing judgment, not proof of
-  a measured quality or cost ranking or a particular slider layout.
-- Astra with medium reasoning is the top-tier starting pair for Escalate's hard-question
-  exception. Explain what warrants both the stronger model and more effort than Astra light.
-  Increase effort further only with a separate task-specific reason or evidence that the lower
-  effort was insufficient. Reserve max or ultra for rare, exceptionally complex work or the
-  user's explicit quality-first request, subject to the delegation conditions below. Astra
-  decides and Sol executes: a hard migration decision can need Astra while implementing a
-  settled plan stays on Sol. On OpenAI GUI surfaces, light corresponds to `low` in configuration.
-- Sol at high or extra high remains a manual option when a concrete task or budget tradeoff
-  justifies it over both Sol medium and Astra light. Name that tradeoff before recommending it.
-  Do not assume that more Sol reasoning is cheaper overall or equivalent to Astra light.
-  Without that justification, use the appropriate starting pair above. Do not invent a fixed
-  effort ranking across model families.
+- Luna with high reasoning is the mechanical starting pair for clear, repeatable work such as
+  predetermined commands, format-only edits, status checks, extraction, and structured summaries.
+- Astra with high reasoning is the escalated pair. Use it for Escalate triggers such as
+  reasoning across interacting systems, or when a serious attempt at medium has failed and
+  the remaining problem needs deeper reasoning. Identify what the attempt missed. A missing
+  dependency, an unavailable tool, or a routine correction alone calls for fixing that blocker.
+- For Escalate's hard-question exception, assess whether Astra high can resolve the specific
+  risk. Use extra high only when you can explain why high is insufficient, including after
+  a serious failure at high. Reserve max for exceptional cases with a further concrete need.
+  A request for quality alone does not establish that need. Apply the top-tier allowance
+  and approval rules even when high is enough for the decision.
+- Sol high or extra high is a manual alternative when a concrete task or budget constraint
+  favors it over the starting pair. Explain the tradeoff. Effort labels across families do
+  not establish equal quality, cost, or latency.
 - Use Sol at ultra when the task splits into meaningful independent workstreams and the user has
   asked for or allowed multi-agent work, and that model's current picker exposes ultra; ultra
   spawns internal sub-agents rather than deepening a single chain of thought. Reserve Astra at
-  ultra for a top-tier task that also splits that way, and only when the user has accepted the
-  allowance cost.
+  ultra for a top-tier task that also splits that way, when the user has accepted the allowance
+  cost and parallel work, and the current picker offers it.
 - Choose the model and effort for the task before mapping the recommendation to UI controls.
   The Codex app can combine model families and preset efforts on one slider, progressing through
   Luna, Terra, Sol, and Astra. Each stop selects a model and effort pair; it is not an effort-only
