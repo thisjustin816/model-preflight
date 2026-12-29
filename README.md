@@ -322,13 +322,19 @@ plan, workspace permissions, and rollout progress, and Enterprise and Edu can re
 enablement. Unknown access prompts one question; an unavailable current version requires an
 explicit choice to continue on a named older version.
 
-Code cleanup, flaky-test fixes, and CI improvements are useful examples. Sol medium remains
-the starting pair for normal work, including known
-release sequences across repositories. Substantive escalation starts with Astra light; the
-hard-question exception starts with Astra medium. Further effort needs its own task-specific
-justification. Sol high and extra high remain manual options when a concrete task or budget
-tradeoff justifies them over both Sol medium and Astra light. These starting pairs are routing
-judgments, not a measured quality or cost ranking. Luna high is the mechanical starting pair.
+In Codex and Work, start substantive development on Astra medium. This includes choosing
+implementation behavior, investigating bugs, reviewing correctness, and testing interactions.
+Use Sol medium for predictable low-risk edits, routine configuration, documentation and general
+non-code work. Terra medium covers read-heavy exploration and Luna high covers mechanical tasks.
+Use Astra high for interacting systems that require deeper reasoning or a serious unresolved
+failure. Extra high and max each need a specific justification.
+
+This routing judgment gives more weight to development quality than the broad
+[provider starting point](https://learn.chatgpt.com/docs/model-selection). Compare
+[native coding agents](https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex/)
+and [terminal tasks in a shared harness](https://www.vals.ai/benchmarks/terminal-bench-4-1)
+within each evaluation. Neither measures a user's remaining allowance.
+
 Older versions such as GPT-6.1 Sol and GPT-6.2 Astra require an explicit choice, even for a small task. The policy's starting efforts differ from some product defaults: new
 Work chats use Sol light on supported consumer plans and medium in enabled Enterprise workspaces.
 See the official [model guidance](https://learn.chatgpt.com/docs/models?surface=web)
